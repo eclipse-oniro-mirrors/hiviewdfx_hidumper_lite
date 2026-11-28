@@ -2,8 +2,8 @@
 
 -   [Introduction](#Introduction)
 -   [Directory Structure](#Directory Structure)
--   [Use of hidumper mini (liteOS kernel)](#Use of hidumper mini (liteOS kernel))
--   [Use of hidumper small (linux kernel)](#Use of hidumper small (linux kernel))
+-   [Use of hidumper mini (liteOS kernel)](#use-of-hidumper-mini-liteos-kernel)
+-   [Use of hidumper small (linux kernel)](#use-of-hidumper-small-linux-kernel)
 -   [System Interface](#System Interface)
 -   [Rewrite interface](#Rewrite interface)
 -   [Related warehouses](#Related warehouses)
