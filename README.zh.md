@@ -2,21 +2,21 @@
 
 -   [简介](#简介)
 -   [目录](#目录)
--   [hidumper_lite的使用](#hidumper_lite的使用)
--   [hidumper（small系统）的使用](#hidumper（small系统）的使用)
+-   [hidumper mini（liteOS内核）系统的使用](#hidumper mini（liteOS内核）系统的使用)
+-   [hidumper small（linux内核）系统的使用](#hidumper small（linux内核）系统的使用)
 -   [系统调用接口定义](#系统调用接口定义)
 -   [重写接口](#重写接口)
 -   [相关仓](#相关仓)
 
 ## 简介
 
-hidumper_lite提供liteOS_M系统下dump接口，帮助开发者提供故障日志、内存、CPU等信息的导出功能。
+hidumper_lite提供mini系统（liteOS_M内核）下dump接口，帮助开发者提供故障日志、内存、CPU等信息的导出功能。
 
-同时在Linux内核的小型系统上，hidumper_lite提供hidumper命令行工具：小型系统hidumper为单进程命令行程序，帮助开发者导出CPU、内存、进程等信息，输出格式与标准系统hidumper保持一致。
+同时在small系统（Linux内核）上，hidumper_lite提供hidumper命令行工具：small系统hidumper为单进程命令行程序，帮助开发者导出CPU、内存、进程等信息，输出格式与标准系统hidumper保持一致。
 
 ## 目录
 
-Hiview源代码目录结构如下：
+hidumper_lite代码目录结构如下：
 
 ```
 /base/hiviewdfx/hidumper_lite.
@@ -25,7 +25,9 @@ Hiview源代码目录结构如下：
 ├── mini
     ├── hidumper_adapter.c                  #hidumper功能函数适配层
     ├── hidumper_core.c                     #hidumper核心层
-    └── interfaces                          #公共接口文件
+    └── interfaces/native
+        ├── kits                            #对外接口（at_hidumper/OH_Hidumper_StartCmd）
+        └── innerkits                       #内部接口
 └── small                                   #small系统（Linux内核）实现
     ├── client                              #命令行入口
     ├── frameworks                          #dump框架（config配置链 + executor执行链）
@@ -35,9 +37,9 @@ Hiview源代码目录结构如下：
     └── utils                               #公共能力（含轻量系统依赖替代）
 ```
 
-## hidumper_lite的使用
+## hidumper mini（liteOS内核）系统的使用
 
-hidumper_lite在liteOS_M下面是通过AT命令进行数据查询的，命令由产品侧AT命令表注册并调用入口函数`at_hidumper`（见[系统调用接口定义](#系统调用接口定义)）。mini形态自带平台适配层：`hidumper_adapter.c`提供一组WEAK默认实现并在系统启动时自动注册（`CORE_INIT_PRI`），产品侧按[重写接口](#重写接口)覆写对应函数即可接入真实平台数据。
+hidumper_lite在mini系统（liteOS_M内核）下面是通过AT命令进行数据查询的，命令由产品侧AT命令表注册并调用入口函数`at_hidumper`（见[系统调用接口定义](#系统调用接口定义)）。mini形态自带平台适配层：`hidumper_adapter.c`提供一组WEAK默认实现并在系统启动时自动注册（`CORE_INIT_PRI`），产品侧按[重写接口](#重写接口)覆写对应函数即可接入真实平台数据。
 
 - 参数：
   | 命令格式 | 命令含义 |
@@ -54,9 +56,19 @@ hidumper_lite在liteOS_M下面是通过AT命令进行数据查询的，命令由
 
 说明：`-ikc`、`-m`、`-m,memstart,memsize`仅OHOS_DEBUG编译版本支持，否则打印Unsupported；`-m,filepath`与`-m,memstart,memsize,filepath`为预留格式，当前版本打印Unsupported；无法识别的参数打印帮助信息；适配层未注册时`at_hidumper`返回1（正常启动时适配层已自动注册，不会出现）。
 
-另外，mini形态还提供shell风格入口`OH_Hidumper_StartCmd`（见[系统调用接口定义](#系统调用接口定义)），支持`-dc/-dm/-dt/-h`及长格式别名`-cpuusage/--mem/-p/--help`。
+另外，mini形态还提供shell风格入口`OH_Hidumper_StartCmd`（见[系统调用接口定义](#系统调用接口定义)），支持的命令格式如下：
 
-## hidumper（small系统）的使用
+- 参数：
+  | 命令格式 | 命令含义 |
+  | -------- | -------- |
+  | AT+HIDUMPER=-dc | 打印出CPU使用信息 |
+  | AT+HIDUMPER=-dm | 打印出内存使用信息 |
+  | AT+HIDUMPER=-dt | 打印出全部task信息 |
+  | hidumper -p | 打印出全部task信息 |
+  | hidumper --cpuusage | 打印出CPU使用信息 |
+  | hidumper --mem | 打印出内存使用信息 |
+
+## hidumper small（linux内核）系统的使用
 
 Linux内核的小型系统上，hidumper为开发、测试人员提供统一的系统信息获取工具，帮助使用者分析、定位问题。小型系统hidumper为单进程命令行程序，直接在本地执行导出流程并输出到标准输出。主要包括以下几个模块：
 
@@ -67,9 +79,9 @@ Linux内核的小型系统上，hidumper为开发、测试人员提供统一的�
 
 **图1**  hidumper_lite（small系统）架构图
 
-![](figures/zh-cn_image_0000001116226343.PNG)
+![](figures/zh-cn_image_0000001116226343.png)
 
-不带参数执行hidumper时仅打印帮助信息（不支持全量dump）。
+不带参数执行hidumper时仅打印帮助信息。
 
 具体步骤如下：
 
@@ -81,7 +93,7 @@ Linux内核的小型系统上，hidumper为开发、测试人员提供统一的�
 
 **图2**  hidumper -h帮助信息输出
 
-![](figures/zh-cn_image_0000001121989181.PNG)
+![](figures/zh-cn_image_0000001121989181.png)
 
 2.  运行  **hidumper -p**  命令获取进程信息，包括进程、线程的列表和信息。
 
@@ -131,10 +143,10 @@ Linux内核的小型系统上，hidumper为开发、测试人员提供统一的�
     hidumper --mem --prune
     ```
 
-10. 运行  **hidumper --mem 1 -t 1**  命令按时间间隔统计并打印pid的内存变化信息；按Ctrl+C停止导出，明细信息存储在/data/log/hidumper/record_mem.txt（需要设备存在可写的/data分区）。
+10. 运行  **hidumper --mem 1024 -t 1**  命令按时间间隔统计并打印pid的内存变化信息；按Ctrl+C停止导出，明细信息存储在/data/log/hidumper/record_mem.txt（需要设备存在可写的/data分区）。
 
     ```
-    hidumper --mem 1 -t 1
+    hidumper --mem 1024 -t 1
     ```
 
 ## 系统调用接口定义
@@ -161,7 +173,7 @@ unsigned int at_hidumper(unsigned int argc, const char **argv);
 int OH_Hidumper_StartCmd(int argc, const char *args[], char **out);
 ```
 
-mini形态shell风格命令入口，直接调用LOS_*内核接口实现，不依赖适配层；参数前的'-'前缀会被自动忽略，支持-dc/-dm/-dt/-h及长格式别名-cpuusage/--mem/-p/--help；无有效参数时导出全部信息（CPU、内存、任务）。
+mini形态shell风格命令入口，直接调用LOS_*内核接口实现，不依赖适配层；支持-dc/-dm/-dt及长格式别名-cpuusage/--mem/-p；无有效参数时导出全部信息（CPU、内存、任务）。
 
 - 参数：
   | 成员 | 类型 | 必填 | 说明 |
