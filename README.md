@@ -1,12 +1,12 @@
 # hiviewdfx_hidumper_lite
 
--   [Introduction](#Introduction)
--   [Directory Structure](#Directory Structure)
+-   [Introduction](#introduction)
+-   [Directory Structure](#directory-structure)
 -   [Use of hidumper mini (liteOS kernel)](#use-of-hidumper-mini-liteos-kernel)
 -   [Use of hidumper small (linux kernel)](#use-of-hidumper-small-linux-kernel)
--   [System Interface](#System Interface)
--   [Rewrite interface](#Rewrite interface)
--   [Related warehouses](#Related warehouses)
+-   [System Interface](#system-interface)
+-   [Rewrite interface](#rewrite-interface)
+-   [Related warehouses](#related-warehouses)
 
 ## Introduction
 
