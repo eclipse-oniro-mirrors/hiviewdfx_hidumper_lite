@@ -143,7 +143,7 @@ Linux内核的小型系统上，hidumper为开发、测试人员提供统一的�
     hidumper --mem --prune
     ```
 
-10. 运行  **hidumper --mem 1024 -t 1**  命令按时间间隔统计并打印pid的内存变化信息；按Ctrl+C停止导出，明细信息存储在/data/log/hidumper/record_mem.txt（需要设备存在可写的/data分区）。
+10. 运行  **hidumper --mem 1024 -t 1**  命令按时间间隔统计并打印pid的内存变化信息；按Ctrl+C停止导出）。
 
     ```
     hidumper --mem 1024 -t 1

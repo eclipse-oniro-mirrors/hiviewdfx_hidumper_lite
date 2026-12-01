@@ -143,7 +143,7 @@ The procedure is as follows:
     hidumper --mem --prune
     ```
 
-10. Run the **hidumper --mem 1024 -t 1** command to collect and print the memory change information of the PID at intervals. Press Ctrl+C to stop the export, and the detail information is stored in /data/log/hidumper/record_mem.txt (a writable /data partition is required).
+10. Run the **hidumper --mem 1024 -t 1** command to collect and print the memory change information of the PID at intervals. .
 
     ```
     hidumper --mem 1024 -t 1
