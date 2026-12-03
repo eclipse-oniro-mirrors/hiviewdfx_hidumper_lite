@@ -24,7 +24,7 @@ hidumper_lite代码目录结构如下：
 /base/hiviewdfx/hidumper_lite.
 ├── lite
     └── hidumper.c                          #liteos_a内核的hidumper命令模块
-├── mini
+├── mini                                    #liteos_m内核的hidumper命令模块
     ├── hidumper_adapter.c                  #hidumper功能函数适配层
     ├── hidumper_core.c                     #hidumper核心层
     └── interfaces/native
@@ -63,7 +63,7 @@ hidumper_lite在mini系统（liteOS_M内核）下面是通过AT命令进行数�
 - 参数：
   | 命令格式 | 命令含义 |
   | -------- | -------- |
-  | AT+HIDUMPER? | 打印出CPU、内存和全部的task信息 |
+  | AT+HIDUMPER= | 打印出CPU、内存和全部的task信息 |
   | AT+HIDUMPER=-dc | 打印出CPU使用信息 |
   | AT+HIDUMPER=-dm | 打印出内存使用信息 |
   | AT+HIDUMPER=-dt | 打印出全部task信息 |

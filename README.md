@@ -24,7 +24,7 @@ The code directory structure of hidumper_lite is as follows:
 /base/hiviewdfx/hidumper_lite.
 ├── lite
     └── hidumper.c                          #hidumper command module for the liteos_a kernel
-├── mini
+├── mini                                    #hidumper command module for the liteos_m kernel
     ├── hidumper_adapter.c                  #hidumper adaptation layer
     ├── hidumper_core.c                     #hidumper core layer
     └── interfaces/native
@@ -45,8 +45,8 @@ The hidumper_lite command is used to query data on the mini system (LiteOS_M ker
 
 **NOTE:** This is a legacy interface from an early version. It is retained for compatibility and still works, but is not recommended for new product development; use the shell-style `hidumper` command instead (implemented via `OH_Hidumper_StartCmd`; see the command formats below).
 
-Parameter:
-  |  Format  | Meaning  |
+- Parameter:
+  | Format | Meaning |
   | -------- | -------- |
   | AT+HIDUMPER= | Displays the CPU, memory, and all task usage information |
   | AT+HIDUMPER=-dc | Displays CPU usage information |
@@ -58,14 +58,12 @@ Parameter:
   | AT+HIDUMPER=-m | Prints all memory data in hexadecimal format |
   | AT+HIDUMPER=-m,memstart,memsize | Prints the data of a specific memory area in hexadecimal format. Two parameters, memstart: memory start address, memsize: memory size |
 
-Notes: `-ikc`, `-m`, and `-m,memstart,memsize` are supported only in OHOS_DEBUG builds (otherwise Unsupported is printed); `-m,filepath` and `-m,memstart,memsize,filepath` are reserved formats and print Unsupported in the current version; unrecognized parameters print the help information; if no adapter has been registered, `at_hidumper` returns 1 (under normal startup the adaptation layer is auto-registered, so this does not occur).
-
 In addition, the mini form provides a shell-style entry `OH_Hidumper_StartCmd` (see [System Interface](#System Interface)). The command formats are as follows:
 
 - Parameter:
   | Format | Meaning |
   | -------- | -------- |
-  | AT+HIDUMPER? | Displays the CPU, memory, and all task information |
+  | AT+HIDUMPER= | Displays the CPU, memory, and all task information |
   | AT+HIDUMPER=-dc | Displays CPU usage information |
   | AT+HIDUMPER=-dm | Displays memory usage information |
   | AT+HIDUMPER=-dt | Print all task information |
@@ -79,7 +77,7 @@ On small systems with the Linux kernel, HiDumper provides a unified system infor
 
 -   hidumper, the executable program of the HiDumper tool, which receives user input and executes the dump flow directly in a single process.
 -   DumpManager/DumpImplement, the manager of HiDumper, which provides functions such as information classification, command request distribution, and information collection.
--   Dumpers, exporters of various information, including process information export, CPU usage export, CPU frequency export (cat kernel cpufreq nodes), and memory usage export.
+-   Dumpers, exporters of various information, including process information export, CPU usage export, CPU frequency export, and memory usage export.
 -   Output, content output, mainly FdOutput which outputs to standard output or a file descriptor.
 
 **Figure 1**  Architecture of hidumper_lite (small system)
