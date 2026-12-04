@@ -18,10 +18,6 @@ static_library("hidumper_mini") {
   ]
   include_dirs = [
     "//base/hiviewdfx/hidumper_lite/mini/interfaces/native/kits",
-    "//kernel/liteos_m/kernel/include",
-    "//kernel/liteos_m/utils",
-    "//kernel/liteos_m/kernel/arch/include",
-    "//kernel/liteos_m/kal/posix/include",
     "//commonlibrary/utils_lite/include",
   ]
   cflags = [ "-Wall" ]
