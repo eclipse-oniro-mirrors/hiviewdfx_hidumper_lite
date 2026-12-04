@@ -195,7 +195,7 @@ unsigned int at_hidumper(unsigned int argc, const char **argv)
 static void HidumperDumpUsage(void)
 {
     printf("Usage:\n");
-    printf("    AT+HIDUMPER?          dump cpu, memory and all tasks info.\n");
+    printf("    AT+HIDUMPER=          dump cpu, memory and all tasks info.\n");
     printf("or:\n");
     printf("    AT+HIDUMPER=-dc       dump the cpu info.\n");
     printf("    AT+HIDUMPER=-dm       dump the memory info.\n");
