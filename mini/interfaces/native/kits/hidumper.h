@@ -42,6 +42,17 @@ struct HiDumperAdapter {
 int HiDumperRegisterAdapter(struct HiDumperAdapter *pAdapter);
 unsigned int at_hidumper(unsigned int argc, const char **argv);
 
+/**
+ * Start the hidumper command and dump information by the input arguments
+ *
+ * @param argc, the number of arguments in args
+ * @param args, the argument array, argv[0] can be "hidumper" itself
+ * @param out, reserved for future use, not used currently
+ * @return 0 if the command matched and the dump completed, -1 if not matched
+ *
+ */
+int OH_Hidumper_StartCmd(int argc, const char *args[], char **out);
+
 #ifdef __cplusplus
 #if __cplusplus
 }
