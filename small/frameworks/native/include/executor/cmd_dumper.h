@@ -23,6 +23,10 @@ class CMDDumper : public HidumperExecutor {
 public:
     CMDDumper();
     ~CMDDumper();
+    CMDDumper(const CMDDumper&) = delete;
+    CMDDumper& operator=(const CMDDumper&) = delete;
+    CMDDumper(CMDDumper&&) = delete;
+    CMDDumper& operator=(CMDDumper&&) = delete;
     DumpStatus PreExecute(const std::shared_ptr<DumperParameter>& parameter,
         StringMatrix dumpDatas) override;
     DumpStatus Execute() override;

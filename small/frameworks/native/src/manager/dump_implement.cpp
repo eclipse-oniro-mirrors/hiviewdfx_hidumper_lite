@@ -342,8 +342,7 @@ void DumpImplement::CmdHelp()
         "  --mem                          |dump memory usage of total\n"
         "  --mem [pid]                    |dump memory usage of specified pid\n"
         "  --mem --prune                  |dump simplified memory information\n"
-        "  --mem [pid] -t [timeInterval]  |dump process memory change information, press Ctrl+C to stop the export."
-        " detail information is stored in /data/log/hidumper/record_mem.txt.\n";
+        "  --mem [pid] -t [timeInterval]  |dump process memory change information, press Ctrl+C to stop the export.\n";
 
     PrintCommonUsage(commonUsageStr);
 }

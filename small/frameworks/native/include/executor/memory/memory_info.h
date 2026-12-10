@@ -183,7 +183,6 @@ private:
     std::string GenerateLine(const std::vector<int>& pssValues, int index);
     void CalculateMaxIdex(const std::vector<int>& pssValues, int *maxIndex);
     void PrintMemoryInfo(const std::vector<int>& pssValues, int* prevLineCount);
-    void RedirectMemoryInfo(int timeIndex, StringMatrix result);
 };
 } // namespace HiviewDFX
 } // namespace OHOS
