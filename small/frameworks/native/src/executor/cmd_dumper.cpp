@@ -35,7 +35,7 @@ CMDDumper::~CMDDumper()
 DumpStatus CMDDumper::PreExecute(const std::shared_ptr<DumperParameter>& parameter,
     StringMatrix dumpDatas)
 {
-    if (dumpDatas.get() == nullptr) {
+    if (dumpDatas.get() == nullptr || ptrDumpCfg_ == nullptr) {
         return DumpStatus::DUMP_FAIL;
     }
     std::string cmd = ptrDumpCfg_->target_;
@@ -107,7 +107,7 @@ DumpStatus CMDDumper::AfterExecute()
 
 DumpStatus CMDDumper::GetLineData(FILE* fp, StringMatrix dumpDatas)
 {
-    if (dumpDatas == nullptr) {
+    if (fp == nullptr || dumpDatas == nullptr) {
         return DumpStatus::DUMP_FAIL;
     }
 
