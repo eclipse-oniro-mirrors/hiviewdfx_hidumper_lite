@@ -15,7 +15,6 @@
 #include "executor/memory/memory_info.h"
 #include <algorithm>
 #include <atomic>
-#include <sys/stat.h>
 #include <dlfcn.h>
 #include <cinttypes>
 #include <fstream>
@@ -233,32 +232,6 @@ void MemoryInfo::SetReceivedSigInt(bool isReceivedSigInt)
     g_isDumpMem = !isReceivedSigInt;
 }
 
-void MemoryInfo::RedirectMemoryInfo(int timeIndex, StringMatrix result)
-{
-    mkdir("/data/log/hidumper", S_IRWXU | S_IRWXG | S_IROTH | S_IXOTH);
-    int redirectFd = DumpUtils::FdToWrite("/data/log/hidumper/record_mem.txt");
-    if (redirectFd <= -1) {
-        DUMPER_HILOGE(MODULE_COMMON, "write to record_mem.txt failed");
-        return;
-    }
-    fdsan_exchange_owner_tag(redirectFd, 0, FDTAG);
-    string timeTitle = "\ntimes:" + to_string(timeIndex) + "\n";
-    write(redirectFd, timeTitle.c_str(), strlen(timeTitle.c_str()));
-    for (size_t i = 0; i < result->size(); i++) {
-        std::vector<std::string> line = result->at(i);
-        for (size_t j = 0; j < line.size(); j++) {
-            std::string str = line[j];
-            if ((j == (line.size() - 1)) && (str.find("\n") == std::string::npos)) {
-                str = str + "\n";
-            }
-            if (write(redirectFd, str.c_str(), strlen(str.c_str())) == -1) {
-                DUMPER_HILOGE(MODULE_COMMON, "write to rawParamFd failed, errno: %{public}d", errno);
-            }
-        }
-    }
-    fdsan_close_with_tag(redirectFd, FDTAG);
-}
-
 void MemoryInfo::GetMemoryInfoByTimeInterval(int fd, const int32_t &pid, const int32_t &timeInterval)
 {
     std::lock_guard<std::mutex> lock(timeIntervalMutex_);
@@ -273,7 +246,6 @@ void MemoryInfo::GetMemoryInfoByTimeInterval(int fd, const int32_t &pid, const i
         GetMemoryInfoByPid(pid, result);
         pssValues.push_back(static_cast<int>(currentPss_));
         PrintMemoryInfo(pssValues, &prevLineCount);
-        RedirectMemoryInfo(static_cast<int>(pssValues.size()), result);
         sleep(timeInterval);
     }
     g_isDumpMem = true;

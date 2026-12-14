@@ -2,8 +2,8 @@
 
 -   [简介](#简介)
 -   [目录](#目录)
--   [hidumper mini（liteOS内核）系统的使用](#hidumper-mini-liteos内核系统的使用)
--   [hidumper small（linux内核）系统的使用](#hidumper-small-linux内核系统的使用)
+-   [hidumper mini（liteOS内核）系统的使用](#hidumper-miniliteos内核系统的使用)
+-   [hidumper small（linux内核）系统的使用](#hidumper-smalllinux内核系统的使用)
 -   [系统调用接口定义](#系统调用接口定义)
 -   [重写接口](#重写接口)
 -   [相关仓](#相关仓)
