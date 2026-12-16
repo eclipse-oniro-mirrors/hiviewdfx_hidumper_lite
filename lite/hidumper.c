@@ -16,6 +16,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
 
@@ -37,6 +38,7 @@
 #define FIVE_OF_ARGC_PARAMETERS          5
 
 #define BUF_SIZE_16                      16
+#define MEM_DUMP_MAX_SIZE                (8ULL * 1024 * 1024)
 
 enum MemDumpType {
     DUMP_TO_STDOUT,
@@ -153,9 +155,78 @@ static void InjectUserCrash(void)
 #endif
 }
 
+static int ParseHexU64(const char *str, unsigned long long *value)
+{
+    char *endPtr = NULL;
+
+    if (str == NULL || value == NULL) {
+        return -1;
+    }
+    errno = 0;
+    *value = strtoull(str, &endPtr, BUF_SIZE_16);
+    if (endPtr == str || *endPtr != '\0' || errno == ERANGE) {
+        return -1;
+    }
+    return 0;
+}
+
+static int SetMemRange(struct MemDumpParam *param, const char *startStr, const char *sizeStr)
+{
+    if (ParseHexU64(startStr, &param->start) != 0 || ParseHexU64(sizeStr, &param->size) != 0) {
+        printf("Invalid memstart or memsize: [%s] [%s]\n", startStr, sizeStr);
+        return -1;
+    }
+    if (param->size == 0 || param->size > MEM_DUMP_MAX_SIZE || param->start + param->size < param->start) {
+        printf("Invalid mem dump range: start [0x%llx] size [0x%llx]\n", param->start, param->size);
+        return -1;
+    }
+    return 0;
+}
+
+static int SetMemFilePath(struct MemDumpParam *param, const char *filePath)
+{
+    if (strncpy_s(param->filePath, sizeof(param->filePath),
+        filePath, sizeof(param->filePath) - 1) != EOK) {
+        printf("param.filePath is not enough or strncpy_s failed\n");
+        return -1;
+    }
+    return 0;
+}
+
+static int HandleMemDump(int argc, const char *argv[], int fd)
+{
+    struct MemDumpParam param = {0};
+
+    if (argc == TWO_OF_ARGC_PARAMETERS) {
+        param.type = DUMP_TO_STDOUT;
+    } else if (argc == THREE_OF_ARGC_PARAMETERS) {
+        param.type = DUMP_TO_FILE;
+        if (SetMemFilePath(&param, argv[TWO_OF_ARGC_PARAMETERS]) != 0) {
+            return -1;
+        }
+    } else if (argc == FOUR_OF_ARGC_PARAMETERS) {
+        param.type = DUMP_TO_STDOUT;
+        if (SetMemRange(&param, argv[TWO_OF_ARGC_PARAMETERS], argv[THREE_OF_ARGC_PARAMETERS]) != 0) {
+            return -1;
+        }
+    } else if (argc == FIVE_OF_ARGC_PARAMETERS) {
+        param.type = DUMP_TO_FILE;
+        if (SetMemRange(&param, argv[TWO_OF_ARGC_PARAMETERS], argv[THREE_OF_ARGC_PARAMETERS]) != 0) {
+            return -1;
+        }
+        if (SetMemFilePath(&param, argv[FOUR_OF_ARGC_PARAMETERS]) != 0) {
+            return -1;
+        }
+    } else {
+        return -1;
+    }
+
+    DumpMemData(fd, &param);
+    return 0;
+}
+
 int ParameterMatching(int argc, const char *argv[], int fd)
 {
-    struct MemDumpParam param;
     if (argc == ONE_OF_ARGC_PARAMETERS) {
         DumpALLInfo(fd);
     } else if (argc == TWO_OF_ARGC_PARAMETERS && strcmp(argv[ONE_OF_ARGC_PARAMETERS], "-dc") == 0) {
@@ -170,32 +241,9 @@ int ParameterMatching(int argc, const char *argv[], int fd)
         InjectKernelCrash(fd);
     } else if (argc == TWO_OF_ARGC_PARAMETERS && strcmp(argv[ONE_OF_ARGC_PARAMETERS], "-iuc") == 0) {
         InjectUserCrash();
-    }  else if (argc == TWO_OF_ARGC_PARAMETERS && strcmp(argv[ONE_OF_ARGC_PARAMETERS], "-m") == 0) {
-        param.type = DUMP_TO_STDOUT;
-        DumpMemData(fd, &param);
-    } else if (argc == THREE_OF_ARGC_PARAMETERS && strcmp(argv[ONE_OF_ARGC_PARAMETERS], "-m") == 0) {
-        param.type = DUMP_TO_FILE;
-        if (strncpy_s(param.filePath, sizeof(param.filePath),
-            argv[TWO_OF_ARGC_PARAMETERS], sizeof(param.filePath) - 1) != EOK) {
-            printf("param.filePath is not enough or strncpy_s failed\n");
-            return -1;
-        }
-        DumpMemData(fd, &param);
-    } else if (argc == FOUR_OF_ARGC_PARAMETERS && strcmp(argv[ONE_OF_ARGC_PARAMETERS], "-m") == 0) {
-        param.type = DUMP_TO_STDOUT;
-        param.start = strtoull(argv[TWO_OF_ARGC_PARAMETERS], NULL, BUF_SIZE_16);
-        param.size = strtoull(argv[THREE_OF_ARGC_PARAMETERS], NULL, BUF_SIZE_16);
-        DumpMemData(fd, &param);
-    }  else if (argc == FIVE_OF_ARGC_PARAMETERS && strcmp(argv[ONE_OF_ARGC_PARAMETERS], "-m") == 0) {
-        param.type = DUMP_TO_FILE;
-        param.start = strtoull(argv[TWO_OF_ARGC_PARAMETERS], NULL, BUF_SIZE_16);
-        param.size = strtoull(argv[THREE_OF_ARGC_PARAMETERS], NULL, BUF_SIZE_16);
-        if (strncpy_s(param.filePath, sizeof(param.filePath),
-            argv[FOUR_OF_ARGC_PARAMETERS], sizeof(param.filePath) - 1) != EOK) {
-            printf("param.filePath is not enough or strncpy_s failed\n");
-            return -1;
-        }
-        DumpMemData(fd, &param);
+    } else if (argc >= TWO_OF_ARGC_PARAMETERS && argc <= FIVE_OF_ARGC_PARAMETERS &&
+        strcmp(argv[ONE_OF_ARGC_PARAMETERS], "-m") == 0) {
+        return HandleMemDump(argc, argv, fd);
     } else {
         Usage();
     }

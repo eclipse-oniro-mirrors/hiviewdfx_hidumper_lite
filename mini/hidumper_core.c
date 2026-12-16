@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include <errno.h>
 #include <securec.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -51,6 +52,7 @@ extern "C" {
 
 #define FAULT_ADDR          0x123
 #define FAULT_VALUE         0x456
+#define MEM_DUMP_MAX_SIZE   (1ULL * 1024 * 1024)
 #define SYS_INFO_HEADER     "********************* sys info *********************"
 #define CPU_INFO_HEADER     "********************* cpu info *********************"
 #define MEM_INFO_HEADER     "********************* mem info *********************"
@@ -130,6 +132,37 @@ int HiDumperRegisterAdapter(struct HiDumperAdapter *pAdapter)
     return 0;
 }
 
+#ifdef OHOS_DEBUG
+static int ParseHexU64(const char *str, unsigned long long *value)
+{
+    char *endPtr = NULL;
+
+    if (str == NULL || value == NULL) {
+        return -1;
+    }
+    errno = 0;
+    *value = strtoull(str, &endPtr, BUF_SIZE_16);
+    if (endPtr == str || *endPtr != '\0' || errno == ERANGE) {
+        return -1;
+    }
+    return 0;
+}
+
+static void DumpMemRegionByArgs(const char *startStr, const char *sizeStr)
+{
+    unsigned long long addr;
+    unsigned long long size;
+
+    if (ParseHexU64(startStr, &addr) != 0 || ParseHexU64(sizeStr, &size) != 0 ||
+        size == 0 || size > MEM_DUMP_MAX_SIZE || addr + size < addr) {
+        printf("Invalid memstart or memsize: [%s] [%s]\r\n", startStr, sizeStr);
+        Usage();
+        return;
+    }
+    g_hidumperAdapter.DumpMemRegion(addr, size);
+}
+#endif
+
 void ParameterMatching(int argc, const char *argv[])
 {
     if (argc == 0) {
@@ -164,9 +197,7 @@ void ParameterMatching(int argc, const char *argv[])
     } else if (argc == THREE_OF_ARGC_PARAMETERS) {
         if (strcmp(argv[0], "-m") == 0) {
 #ifdef OHOS_DEBUG
-            g_hidumperAdapter.DumpMemRegion(
-                strtoull(argv[ONE_OF_ARGC_PARAMETERS], NULL, BUF_SIZE_16),
-                strtoull(argv[TWO_OF_ARGC_PARAMETERS], NULL, BUF_SIZE_16));
+            DumpMemRegionByArgs(argv[ONE_OF_ARGC_PARAMETERS], argv[TWO_OF_ARGC_PARAMETERS]);
 #else
             printf("Unsupported!\n");
 #endif
