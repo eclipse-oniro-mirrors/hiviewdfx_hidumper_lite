@@ -15,6 +15,7 @@
 
 #include <errno.h>
 #include <fcntl.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -39,6 +40,12 @@
 
 #define BUF_SIZE_16                      16
 #define MEM_DUMP_MAX_SIZE                (8ULL * 1024 * 1024)
+#ifndef HIDUMPER_MEM_DUMP_ALIGN_SIZE
+#define HIDUMPER_MEM_DUMP_ALIGN_SIZE     4ULL
+#endif
+#ifndef MEM_DUMP_ADDR_MAX
+#define MEM_DUMP_ADDR_MAX                ((unsigned long long)(~(uintptr_t)0))
+#endif
 
 enum MemDumpType {
     DUMP_TO_STDOUT,
@@ -158,15 +165,21 @@ static void InjectUserCrash(void)
 static int ParseHexU64(const char *str, unsigned long long *value)
 {
     char *endPtr = NULL;
+    unsigned long long number = 0;
 
-    if (str == NULL || value == NULL) {
+    if (str == NULL || value == NULL || *str == '\0') {
+        return -1;
+    }
+    /* Accept hexadecimal digits only, reject signs and leading spaces. */
+    if (*str == '+' || *str == '-' || *str == ' ' || *str == '\t') {
         return -1;
     }
     errno = 0;
-    *value = strtoull(str, &endPtr, BUF_SIZE_16);
+    number = strtoull(str, &endPtr, BUF_SIZE_16);
     if (endPtr == str || *endPtr != '\0' || errno == ERANGE) {
         return -1;
     }
+    *value = number;
     return 0;
 }
 
@@ -176,7 +189,11 @@ static int SetMemRange(struct MemDumpParam *param, const char *startStr, const c
         printf("Invalid memstart or memsize: [%s] [%s]\n", startStr, sizeStr);
         return -1;
     }
-    if (param->size == 0 || param->size > MEM_DUMP_MAX_SIZE || param->start + param->size < param->start) {
+    if (param->size == 0 || param->size > MEM_DUMP_MAX_SIZE ||
+        (param->start % HIDUMPER_MEM_DUMP_ALIGN_SIZE) != 0 ||
+        (param->size % HIDUMPER_MEM_DUMP_ALIGN_SIZE) != 0 ||
+        param->start > MEM_DUMP_ADDR_MAX ||
+        (param->size - 1ULL) > (MEM_DUMP_ADDR_MAX - param->start)) {
         printf("Invalid mem dump range: start [0x%llx] size [0x%llx]\n", param->start, param->size);
         return -1;
     }
